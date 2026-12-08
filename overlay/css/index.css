@@ -1,4 +1,3 @@
-/* Both files go in the `base` layer, so unlayered CSS and Tailwind utilities override them.
-   Adding Tailwind: put `@import 'tailwindcss';` first and remove the reset.css import (Preflight replaces it) */
+/* Both files go in the `base` layer, so unlayered CSS overrides them */
 @import './reset.css' layer(base);
 @import './global.css' layer(base);

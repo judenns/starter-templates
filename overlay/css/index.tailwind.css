@@ -1,0 +1,3 @@
+/* Tailwind's Preflight is the reset. global.css goes in the `base` layer, so utilities and unlayered CSS override it */
+@import 'tailwindcss';
+@import './global.css' layer(base);

@@ -5,9 +5,11 @@ Skill runs `pnpm create vite-plus ...` then applies `overlay/`. Exceptions: vani
 
 Layout:
 - SKILL.md: workflow the agent follows. Frontmatter `name` must stay `starter`.
-- overlay/vite-plus/vite.config.ts: blocks merged into scaffold's Vite+ config (fmt, resolve, css).
-- overlay/vanilla-js/, overlay/astro/: copied as-is (oxfmtrc.json -> .oxfmtrc.json; astro.config.mjs replaces the scaffold's empty one).
-- overlay/css/: reset.css, global.css, index.css (imports both into @layer base).
+- overlay/vite-plus/vite.config.ts: blocks merged into scaffold's Vite+ config (fmt, lint rule, resolve, css, Tailwind plugin).
+- overlay/vanilla-js/, overlay/astro/: copied as-is (oxfmtrc.json -> .oxfmtrc.json; astro.config.ts replaces the scaffold's empty astro.config.mjs). Both ship with Tailwind on; `--no-tailwind` removes those lines after the copy.
+- overlay/oxlintrc.json: -> .oxlintrc.json on plain variants (vanilla js, astro). Schema + empty `rules`: gives editors a project marker and rules a home.
+- overlay/react-ts/: main.tsx, App.tsx, Hello.tsx (-> src/components/) replace the react-ts scaffold's demo. Minimal skeleton, not an app.
+- overlay/css/: global.css, plus index.tailwind.css (-> index.css, default: Tailwind + global.css in @layer base) or reset.css + index.css (`--no-tailwind`: both into @layer base).
 - overlay/gitignore: lines appended to project .gitignore (no dot so it doesn't apply here).
 - commands/starter.md: /starter command for OpenCode.
 - README.md: minimal, human-facing.
@@ -17,10 +19,13 @@ Rules:
 - SKILL.md < 500 lines; long material goes in a file referenced by relative path.
 - SKILL.md/AGENTS.md are for LLMs: terse, no decorative formatting.
 - Configure only what differs from tool defaults. Don't repeat what the scaffold sets (vp scripts, type-aware lint, Vite+ catalog/overrides).
+- Format rules (oxfmt) must stay identical across overlay/vite-plus/vite.config.ts (`fmt`), overlay/vanilla-js/oxfmtrc.json and overlay/astro/oxfmtrc.json: tabs, single quotes, `semi: false`, `sortPackageJson: false`, `sortTailwindcss.stylesheet` = the variant's index.css. Width 100 is the default, don't set it. Change one, change all (astro adds only its `astro` block).
+- Lint: the Vite+ scaffold already sets plugins, the base React rules, the vite-plus rule and type-aware options. The overlay adds one rule, `react/set-state-in-effect` (React variants). Plain variants run oxlint's defaults: no `plugins` key (it replaces the default set), no type-aware lint on astro (`astro check` covers types, and it needs TS 7 tooling next to astro's TS 6).
+- Tailwind v4 is the default (`@tailwindcss/vite`, in `lazyPlugins` on Vite+), `--no-tailwind` opts out. Preflight replaces reset.css. `--gsap` only installs packages (`gsap`, plus `@gsap/react` for react).
 - No hand-pinned versions. Only exception: `typescript@^6` for Astro (`astro check` refuses TS 7; create-vite pins 6 too). Remove once astro check supports 7 or Astro replaces it.
 - CSS via Vite's built-in Lightning CSS (`css.transformer: 'lightningcss'`, `drafts.customMedia`). No PostCSS, no browserslist.
-- Shipped code style: tabs, width 100, single quotes, semicolons.
+- Shipped code style: tabs, width 100, single quotes, no semicolons.
 
 Adding a template: add its `pnpm create vite-plus <template> ... -- <options>` command to SKILL.md section 2, a row to the section 3 table, and any template-specific step to section 3.
 
-Verifying a change: in a temp dir, run the skill for vanilla ts, vanilla js, react ts, react js, astro. Each must pass `pnpm install && pnpm format && pnpm build && pnpm run check`, reset CSS present in build output, `@/` import resolving (TS variants + astro). Upstream scaffolds drift: re-run after changing the skill and whenever a create command's output changes.
+Verifying a change: in a temp dir, run the skill for vanilla ts, vanilla js, react ts, react js, astro, plus one `--no-tailwind` and one `--gsap` run. Each must pass `pnpm install && pnpm format && pnpm build && pnpm run check`, reset CSS present in build output (Preflight, or reset.css with `--no-tailwind`), `@/` import resolving (TS variants + astro). Upstream scaffolds drift: re-run after changing the skill and whenever a create command's output changes.
