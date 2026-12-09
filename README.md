@@ -1,14 +1,14 @@
-# Starter
+# Template
 
 [Agent Skill](https://agentskills.io) that scaffolds a Vanilla, React or Astro project (JS/TS) with Oxlint, Oxfmt, Tailwind CSS, Lightning CSS and an `@/` alias. Needs Node 22.23.4+/24.11+ and pnpm.
 
 ```bash
 git clone https://github.com/judenns/starter-templates.git ~/Work/starter-templates
-ln -s ~/Work/starter-templates ~/.claude/skills/starter   # or ~/.agents/skills/starter
+ln -s ~/Work/starter-templates ~/.claude/skills/template   # or ~/.agents/skills/template
 ```
 
-Use: `/starter react my-app`, or "Create an Astro site called blog".
+Use: `/template react my-app`, or "Create an Astro site called blog".
 
-Flags: `--no-tailwind` (plain CSS with a reset instead of Tailwind), `--gsap` (installs GSAP), e.g. `/starter astro blog --gsap`.
+Flags: `--no-tailwind` (plain CSS with a reset instead of Tailwind), `--gsap` (installs GSAP), e.g. `/template astro blog --gsap`.
 
 MIT

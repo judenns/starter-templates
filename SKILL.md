@@ -1,5 +1,5 @@
 ---
-name: starter
+name: template
 description: Scaffold a new frontend project (vanilla, React or Astro, in JavaScript or TypeScript) with the official create command, then apply Oxlint rules, an Oxfmt format config, Tailwind CSS, an `@/` alias and Lightning CSS on top, plus GSAP on request. Use when asked to start, create, scaffold, bootstrap or set up a new web project, app, site, boilerplate or project template.
 license: MIT
 compatibility: Needs a shell, Node.js 22.23.4+ or 24.11+ (any newer major is fine), pnpm and network access.
@@ -27,7 +27,8 @@ pnpm create vite <name> --template vanilla --no-interactive --no-immediate
 # astro (plain: Vite+ breaks it)
 pnpm create astro <name> --template minimal --no-install --no-git --yes --no-ai --skip-houston
 ```
-Then `cd <name>`. No separate install: Vite+ scaffolds install dependencies, and on plain variants (vanilla js, astro) the `pnpm add` steps below install everything.
+Then `cd <name>`. Lock versions before any `pnpm add`: in package.json `devEngines`, set `packageManager` `{ "name": "pnpm", "version": "<pnpm -v>", "onFail": "download" }` (Vite+ scaffolds already write it: keep theirs) and `runtime` `{ "name": "node", "version": "<node -v, no v>", "onFail": "download" }`. Exact versions; pnpm downloads them when missing and records them in pnpm-lock.yaml. Odd Node major (not LTS): pin it anyway, warn in the report.
+No separate install: Vite+ scaffolds install dependencies, and on plain variants (vanilla js, astro) the `pnpm add` steps below install everything.
 Other frameworks: see "Other frameworks" below.
 
 ## 3. Apply
@@ -88,7 +89,7 @@ Nothing else: no badges, no structure tree, no links.
 `pnpm install && pnpm format && pnpm build && pnpm run check` (run as separate commands). On failure fix cause, rerun all. Never report success while a step fails. Don't `git init` or commit.
 
 ## 5. Report
-Confirm: format config (tabs, single quotes, no semicolons, sortPackageJson false), lint (scaffold's block + the React rule, or `.oxlintrc.json` on plain variants; `check` denies warnings), Tailwind on or off, GSAP if added, Lightning CSS, `@/*` paths (TS + astro), skeleton in place of the demo, index.css imported first, the 4 scripts, README listing the dependencies, verify passed. Next steps: `cd <name>`, `pnpm dev`.
+Confirm: locked Node and pnpm versions (`devEngines`), format config (tabs, single quotes, no semicolons, sortPackageJson false), lint (scaffold's block + the React rule, or `.oxlintrc.json` on plain variants; `check` denies warnings), Tailwind on or off, GSAP if added, Lightning CSS, `@/*` paths (TS + astro), skeleton in place of the demo, index.css imported first, the 4 scripts, README listing the dependencies, verify passed. Next steps: `cd <name>`, `pnpm dev`.
 
 ## Other frameworks
 Before scaffolding, read the framework's official docs (Context7 if available, else its docs site) for: create command + non-interactive flags, where CSS/Vite config goes, built-in path alias, type check script.
@@ -111,5 +112,5 @@ Anything else asked for (e.g. "react with a router"): finish + verify base first
 - Configure only what differs from tool defaults.
 - Format (oxfmt/`fmt`): `useTabs: true`, `singleQuote: true`, `semi: false`, `sortPackageJson: false`; keep the default `printWidth` (100). With Tailwind also `sortTailwindcss` with `stylesheet` pointing at index.css. Same values in every variant (Vite+ `fmt` block, `.oxfmtrc.json`). Generated files go in `ignorePatterns`.
 - Lint (oxlint/`lint`): the scaffold's rules and type-aware options stay as they are. Only addition: `react/set-state-in-effect` for React. Never set `plugins` in `.oxlintrc.json` unless a rule needs one: it replaces oxlint's default plugin set.
-- Versions come from scaffold or `pnpm add`. No pins unless a step says so.
+- Versions come from scaffold or `pnpm add`. No pins unless a step says so. Node and pnpm are locked to the versions running the skill (`devEngines`), never typed by hand.
 - CSS via Lightning CSS only. No PostCSS, Autoprefixer, browserslist.
