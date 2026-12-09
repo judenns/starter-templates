@@ -2,6 +2,8 @@
 
 {stack}
 
+Needs pnpm (`pnpm install`, not npm). pnpm installs the pinned Node LTS itself (`devEngines` in package.json).
+
 ## Scripts
 
 - `pnpm dev`: dev server

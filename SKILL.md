@@ -2,7 +2,7 @@
 name: template
 description: Scaffold a new frontend project (vanilla, React or Astro, in JavaScript or TypeScript) with the official create command, then apply Oxlint rules, an Oxfmt format config, Tailwind CSS, an `@/` alias and Lightning CSS on top, plus GSAP on request. Use when asked to start, create, scaffold, bootstrap or set up a new web project, app, site, boilerplate or project template.
 license: MIT
-compatibility: Needs a shell, Node.js 22.23.4+ or 24.11+ (any newer major is fine), pnpm and network access.
+compatibility: Needs a shell, Node.js 22.23.4+ or 24.11+ (any newer major is fine), pnpm 11+ and network access.
 argument-hint: '[vanilla|react|astro] [js|ts] [project-name] [--no-tailwind] [--gsap]'
 allowed-tools: Bash(pnpm *) Bash(node -v) Bash(rm -r src/assets src/App.css src/index.css public/icons.svg) Bash(rm -r src/assets src/counter.ts src/style.css public/icons.svg) Bash(rm -r src/assets src/counter.js src/style.css public/icons.svg) Bash(rm astro.config.mjs) Read Edit Write
 ---
@@ -11,7 +11,7 @@ Scaffold with the official create command, then copy CSS, config and a minimal s
 Permissions: one shell command per call (no `&&`, pipes, heredocs, variables). The skill folder is outside the project: never ls/cp/cat it; copy an overlay file by reading it and writing it to the target (Write creates missing folders, no mkdir). Change project files with file edits.
 
 ## 1. Inputs
-template (vanilla | react | astro) and name (project dir) required: ask if missing. lang ts | js, default ts; astro ignores it. Dir exists: stop. Needs `node -v` 22.23.4+ or 24.11+ (newer majors fine) and pnpm.
+template (vanilla | react | astro) and name (project dir) required: ask if missing. lang ts | js, default ts; astro ignores it. Dir exists: stop. Needs `node -v` 22.23.4+ or 24.11+ (newer majors fine) and `pnpm -v` 11+ (`pnpm runtime`).
 Flags: Tailwind CSS v4 is on by default, `--no-tailwind` (or "without Tailwind", "plain CSS") turns it off. `--gsap` (or "with GSAP") adds GSAP.
 
 ## 2. Scaffold
@@ -20,17 +20,17 @@ Flags: Tailwind CSS v4 is on by default, `--no-tailwind` (or "without Tailwind",
 pnpm create vite-plus vite --no-interactive --no-agent --no-editor --no-hooks --no-git -- <name> --template vanilla-ts
 # react ts
 pnpm create vite-plus vite --no-interactive --no-agent --no-editor --no-hooks --no-git -- <name> --template react-ts
+# vanilla js
+pnpm create vite-plus vite --no-interactive --no-agent --no-editor --no-hooks --no-git -- <name> --template vanilla
 # react js
 pnpm create vite-plus vite --no-interactive --no-agent --no-editor --no-hooks --no-git -- <name> --template react
-# vanilla js (plain Vite)
-pnpm create vite <name> --template vanilla --no-interactive --no-immediate
 # astro (plain: Vite+ breaks it)
 pnpm create astro <name> --template minimal --no-install --no-git --yes --no-ai --skip-houston
 ```
 Then `cd <name>`. Lock stable versions before any `pnpm add`:
 - Node LTS: `pnpm runtime set node lts` (writes `devEngines.runtime`).
 - pnpm stable: `pnpm view pnpm dist-tags.latest`, put it in package.json `devEngines.packageManager` as `{ "name": "pnpm", "version": "<that>", "onFail": "download" }` (replace the scaffold's version if Vite+ wrote one).
-No separate install: Vite+ scaffolds install dependencies, and on plain variants (vanilla js, astro) the `pnpm add` steps below install everything.
+No separate install: Vite+ scaffolds install dependencies, and on astro `pnpm runtime set` plus the `pnpm add` steps below install everything.
 Other frameworks: see "Other frameworks" below.
 
 ## 3. Apply
@@ -39,7 +39,7 @@ All variants:
 - Tailwind: `pnpm add tailwindcss @tailwindcss/vite`.
 - .gitignore: write `overlay/gitignore` as `.gitignore`, replacing the scaffold's (it holds the full list).
 - package.json: add scripts, keep the scaffold's own. `--deny-warnings`: a lint warning fails `check`.
-  script | Vite+ | plain
+  script | Vite+ | astro
   --- | --- | ---
   lint | vp lint | oxlint
   lint:fix | vp lint --fix | oxlint --fix
@@ -55,17 +55,11 @@ Skeleton (all but astro): replace the scaffold's demo, then delete its demo file
   react js | `react-js/main.jsx` → `src/main.jsx`, `react-js/App.jsx` → `src/App.jsx`, `react-js/Hello.jsx` → `src/components/Hello.jsx` | `rm -r src/assets src/App.css src/index.css public/icons.svg`
 A file in `then run` already missing: drop it from the command.
 
-vanilla ts / react ts / react js (Vite+):
-- Merge `overlay/vite-plus/vite.config.ts` into the scaffold's vite.config: `fmt` replaces its empty `fmt: {}`, add `css`, keep everything else. `resolve` only for TS.
+vanilla ts / vanilla js / react ts / react js (Vite+):
+- Merge `overlay/vite-plus/vite.config.ts` into the scaffold's own config file (`vite.config.ts`; react js: `vite.config.js`), never a second one: `fmt` replaces its empty `fmt: {}`, add `css`, keep everything else. `resolve` only for TS.
 - Lint: keep the scaffold's `lint` block. React only: add the overlay's `react/set-state-in-effect` to its `lint.rules`. Vanilla: add nothing.
 - Tailwind: import `tailwindcss` from `@tailwindcss/vite` and add `tailwindcss()` to the scaffold's `lazyPlugins(() => [...])` list (react: after `react()`). Vanilla has no `plugins`: add the overlay's `plugins` line and import `lazyPlugins`. `--no-tailwind`: skip this and leave `sortTailwindcss` out of `fmt`.
 - TS: add `"paths": { "@/*": ["./src/*"] }` to compilerOptions in tsconfig.json (vanilla) or tsconfig.app.json (react).
-- css dir `src/css`.
-
-vanilla js:
-- Copy `overlay/vanilla-js/vite.config.js` to `vite.config.js`, `overlay/vanilla-js/oxfmtrc.json` to `.oxfmtrc.json`, `overlay/oxlintrc.json` to `.oxlintrc.json`.
-- `--no-tailwind`: in vite.config.js remove the `@tailwindcss/vite` import and the `plugins` line; in `.oxfmtrc.json` remove `sortTailwindcss`.
-- `pnpm add -D oxlint oxfmt`
 - css dir `src/css`.
 
 astro:
@@ -81,7 +75,7 @@ astro:
 - react: `pnpm add gsap @gsap/react`. Others: `pnpm add gsap`.
 - Packages only: no config change, no demo code.
 
-README (last, once package.json is final): write `overlay/README.md` as `README.md`, replacing the scaffold's (vanilla js has none). Fill in:
+README (last, once package.json is final): write `overlay/README.md` as `README.md`, replacing the scaffold's if any. Fill in:
 - `{name}`: project name.
 - `{stack}`: one line, framework + language, build tool, then Tailwind/GSAP if added. E.g. `React + TypeScript, Vite+, Tailwind CSS v4, GSAP`, `Astro, Tailwind CSS v4`.
 - `{dependencies}`: every package in package.json `dependencies` then `devDependencies`, one line each, `` - `name`: what it does `` in a few words, no versions.
@@ -91,7 +85,7 @@ Nothing else: no badges, no structure tree, no links.
 `pnpm install && pnpm format && pnpm build && pnpm run check` (run as separate commands). On failure fix cause, rerun all. Never report success while a step fails. Don't `git init` or commit.
 
 ## 5. Report
-Confirm: locked Node and pnpm versions (`devEngines`), format config (tabs, single quotes, no semicolons, sortPackageJson false), lint (scaffold's block + the React rule, or `.oxlintrc.json` on plain variants; `check` denies warnings), Tailwind on or off, GSAP if added, Lightning CSS, `@/*` paths (TS + astro), skeleton in place of the demo, index.css imported first, the 4 scripts, README listing the dependencies, verify passed. Next steps: `cd <name>`, `pnpm dev`.
+Confirm: locked Node and pnpm versions (`devEngines`), format config (tabs, single quotes, no semicolons, sortPackageJson false), lint (scaffold's block + the React rule, or `.oxlintrc.json` on astro; `check` denies warnings), Tailwind on or off, GSAP if added, Lightning CSS, `@/*` paths (TS + astro), skeleton in place of the demo, index.css imported first, the 4 scripts, README listing the dependencies, verify passed. Next steps: `cd <name>`, `pnpm dev`.
 
 ## Other frameworks
 Before scaffolding, read the framework's official docs (Context7 if available, else its docs site) for: create command + non-interactive flags, where CSS/Vite config goes, built-in path alias, type check script.
