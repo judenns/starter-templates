@@ -24,7 +24,7 @@ Rules:
 - Lint: the Vite+ scaffold already sets plugins, the base React rules, the vite-plus rule and type-aware options. The overlay adds one rule, `react/set-state-in-effect` (React variants). Plain variants run oxlint's defaults: no `plugins` key (it replaces the default set), no type-aware lint on astro (`astro check` covers types, and it needs TS 7 tooling next to astro's TS 6).
 - `check` runs with `--deny-warnings` (oxlint's default rules are all warnings, so without it a warning never fails check). Skeleton files must lint clean.
 - Tailwind v4 is the default (`@tailwindcss/vite`, in `lazyPlugins` on Vite+), `--no-tailwind` opts out. Preflight replaces reset.css. `--gsap` only installs packages (`gsap`, plus `@gsap/react` for react).
-- Node and pnpm locked per project: package.json `devEngines.runtime` (node) and `devEngines.packageManager` (pnpm), exact versions read from `node -v` / `pnpm -v` at scaffold time, `onFail: download`. Vite+ scaffolds already write `packageManager`; plain variants need both.
+- Node and pnpm locked per project: package.json `devEngines.runtime` (node) and `devEngines.packageManager` (pnpm), stable versions resolved at scaffold time: `pnpm runtime set node lts` and pnpm's `latest` dist-tag, `onFail: download`.
 - No hand-pinned versions. Only exception: `typescript@^6` for Astro (`astro check` refuses TS 7; create-vite pins 6 too). Remove once astro check supports 7 or Astro replaces it.
 - CSS via Vite's built-in Lightning CSS (`css.transformer: 'lightningcss'`, `drafts.customMedia`). No PostCSS, no browserslist.
 - Shipped code style: tabs, width 100, single quotes, no semicolons.

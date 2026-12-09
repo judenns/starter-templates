@@ -27,7 +27,9 @@ pnpm create vite <name> --template vanilla --no-interactive --no-immediate
 # astro (plain: Vite+ breaks it)
 pnpm create astro <name> --template minimal --no-install --no-git --yes --no-ai --skip-houston
 ```
-Then `cd <name>`. Lock versions before any `pnpm add`: in package.json `devEngines`, set `packageManager` `{ "name": "pnpm", "version": "<pnpm -v>", "onFail": "download" }` (Vite+ scaffolds already write it: keep theirs) and `runtime` `{ "name": "node", "version": "<node -v, no v>", "onFail": "download" }`. Exact versions; pnpm downloads them when missing and records them in pnpm-lock.yaml. Odd Node major (not LTS): pin it anyway, warn in the report.
+Then `cd <name>`. Lock stable versions before any `pnpm add`:
+- Node LTS: `pnpm runtime set node lts` (writes `devEngines.runtime`).
+- pnpm stable: `pnpm view pnpm dist-tags.latest`, put it in package.json `devEngines.packageManager` as `{ "name": "pnpm", "version": "<that>", "onFail": "download" }` (replace the scaffold's version if Vite+ wrote one).
 No separate install: Vite+ scaffolds install dependencies, and on plain variants (vanilla js, astro) the `pnpm add` steps below install everything.
 Other frameworks: see "Other frameworks" below.
 
@@ -112,5 +114,5 @@ Anything else asked for (e.g. "react with a router"): finish + verify base first
 - Configure only what differs from tool defaults.
 - Format (oxfmt/`fmt`): `useTabs: true`, `singleQuote: true`, `semi: false`, `sortPackageJson: false`; keep the default `printWidth` (100). With Tailwind also `sortTailwindcss` with `stylesheet` pointing at index.css. Same values in every variant (Vite+ `fmt` block, `.oxfmtrc.json`). Generated files go in `ignorePatterns`.
 - Lint (oxlint/`lint`): the scaffold's rules and type-aware options stay as they are. Only addition: `react/set-state-in-effect` for React. Never set `plugins` in `.oxlintrc.json` unless a rule needs one: it replaces oxlint's default plugin set.
-- Versions come from scaffold or `pnpm add`. No pins unless a step says so. Node and pnpm are locked to the versions running the skill (`devEngines`), never typed by hand.
+- Versions come from scaffold or `pnpm add`. No pins unless a step says so. Node (LTS) and pnpm (latest stable) are locked in `devEngines` from the commands above, never typed by hand.
 - CSS via Lightning CSS only. No PostCSS, Autoprefixer, browserslist.
